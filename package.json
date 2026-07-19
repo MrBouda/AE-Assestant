@@ -1,0 +1,41 @@
+{
+  "name": "ae-assistant-cep",
+  "version": "1.0.4",
+  "description": "AI-powered rigging, animation & expression assistant for After Effects using local Qwen2.5-Coder",
+  "main": "index.html",
+  "scripts": {
+    "setup:mac": "bash setup.sh",
+    "setup:win": "setup.bat",
+    "dev": "echo 'Open in browser for UI dev (limited AE access)'",
+    "package": "zip -r ae-assistant-cep.zip . -x '*.git*' 'node_modules/*' '*.DS_Store' 'bin/*/*.zip' 'models/*.gguf'"
+  },
+  "keywords": [
+    "after-effects",
+    "cep",
+    "extension",
+    "ai",
+    "llama.cpp",
+    "qwen2.5-coder",
+    "rigging",
+    "animation",
+    "expressions"
+  ],
+  "author": "AE Assistant Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "cep": {
+    "id": "com.aeassistant.panel",
+    "version": "1.0.4",
+    "name": "AE Assistant",
+    "host": {
+      "name": "AEFT",
+      "version": "[16.0,99.9]"
+    },
+    "requiredPermissions": [
+      "fileSystemAccess",
+      "networkAccess"
+    ]
+  }
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <title>AE Assistant</title>
+    <link rel="stylesheet" href="css/main.css">
+    <script src="lib/CSInterface.js"></script>
+    <script src="js/vendor/cep.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="title">AE Assistant</span>
+                    <span class="version">v1.0.4</span>
+            </div>
+            <div class="header-right">
+                <button id="btn-settings" class="icon-btn" title="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+                <button id="btn-minimize" class="icon-btn" title="Minimize">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Model Download Screen (shown on first run) -->
+        <div id="download-screen" class="screen hidden">
+            <div class="download-card">
+                <div class="download-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                </div>
+                <h2>Download Offline AI Assistant</h2>
+                <p id="download-desc" class="download-desc">File size will be calculated before download.</p>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <span id="progress-pct">0%</span>
+                        <span id="progress-speed"></span>
+                    </div>
+                </div>
+                <p id="download-status" class="download-status">Preparing download...</p>
+                <button id="btn-cancel-download" class="btn btn-secondary hidden">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen hidden">
+            <div class="settings-card">
+                <h2>Settings</h2>
+                <div class="setting-group">
+                    <label>Model Path</label>
+                    <div class="path-input-row">
+                        <input type="text" id="model-path" readonly placeholder="Auto-detected or click Browse">
+                        <button id="btn-browse-model" class="btn btn-sm">Browse</button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label>llama.cpp Binary</label>
+                    <div class="path-input-row">
+                        <input type="text" id="llama-path" readonly placeholder="Bundled with extension">
+                        <button id="btn-browse-llama" class="btn btn-sm">Browse</button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="auto-start-server"> Auto-start llama-server on launch
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="keep-server-running"> Keep server running in background
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label>Context Size (tokens, up to 128K)</label>
+                    <select id="context-size">
+                        <option value="4096">4K</option>
+                        <option value="8192">8K</option>
+                        <option value="16384">16K</option>
+                        <option value="32768">32K</option>
+                        <option value="65536">64K</option>
+                        <option value="131072" selected>128K</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Max Output Tokens (anti-repeat default: 4K)</label>
+                    <select id="max-output-tokens">
+                        <option value="1024">1K</option>
+                        <option value="2048">2K</option>
+                        <option value="4096" selected>4K recommended</option>
+                        <option value="8192">8K long scripts</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Performance Mode</label>
+                    <select id="performance-mode">
+                        <option value="fast">Fastest</option>
+                        <option value="balanced" selected>Balanced / Smart</option>
+                        <option value="deep">Deep Accuracy</option>
+                    </select>
+                    <p class="setting-help">Fastest answers quicker. Deep Accuracy thinks longer for complex rigs.</p>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="smart-context" checked> Smart AE context compression
+                    </label>
+                    <p class="setting-help">Keeps the model focused on the active comp, selection, effects, expressions, and keyframes without sending unnecessary project noise.</p>
+                </div>
+                <div class="setting-group">
+                    <label>GPU Layers (-1 = all)</label>
+                    <input type="number" id="gpu-layers" value="-1" min="-1" max="99">
+                </div>
+                <div class="setting-group">
+                    <label>Threads</label>
+                    <input type="number" id="threads" value="8" min="1" max="32">
+                </div>
+                <div class="setting-actions">
+                    <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+                    <button id="btn-back-from-settings" class="btn btn-secondary">Back to Chat</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Screen -->
+        <div id="chat-screen" class="screen">
+            <!-- Connection Status -->
+            <div id="connection-status" class="connection-status disconnected">
+                <span class="status-dot"></span>
+                <span class="status-text">AI Disconnected</span>
+                <button id="btn-start-server" class="btn btn-sm" style="margin-left:auto;display:none;" title="Start AI Server">Start</button>
+            </div>
+
+            <!-- Quick Actions Bar -->
+            <div class="quick-actions" id="quick-actions">
+                <button class="quick-btn" data-prompt="Create a complete character rig with IK arms/legs, FK spine, head controller, and master controller null. Use Duik-style structure with stretchy IK and pole vectors.">🎭 Auto-Rig Character</button>
+                <button class="quick-btn" data-prompt="Add wiggle expression to Position of selected layers with customizable frequency/amplitude via slider controls on a controller null.">📝 Wiggle Expression</button>
+                <button class="quick-btn" data-prompt="Create loopOut(pingpong) expression on all keyframed properties of selected layers.">🔁 Loop Animation</button>
+                <button class="quick-btn" data-prompt="Add inertial bounce expression to all keyframed Position, Rotation, and Scale properties with controller sliders for amplitude/frequency/decay.">⚡ Bounce Expression</button>
+                <button class="quick-btn" data-prompt="Create a parenting chain from top to bottom of selected layers with a master null controller and individual offset controllers for each layer.">🔗 Parent Chain</button>
+                <button class="quick-btn" data-prompt="Create a carousel/slider rig: multiple layers arranged in a circle with a controller to rotate/slide through them, auto-orient to path.">🎠 Carousel Rig</button>
+                <button class="quick-btn" data-prompt="Create a text animator preset: per-character animation with random offset, wiggle, and range selector controls.">📝 Text Animator</button>
+                <button class="quick-btn" data-prompt="show logs">🧠 Agent Logs</button>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="messages" class="messages" role="log" aria-live="polite">
+                <div class="message assistant welcome">
+                    <div class="message-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="message-content">
+                        <p>👋 Welcome to <strong>AE Assistant</strong> — your local AI for rigging, animation &amp; expressions.</p>
+                        <p>I run <strong>Qwen2.5-Coder-3B</strong> locally via llama.cpp with a <strong>128K context</strong>. I know I am working inside <strong>Adobe After Effects</strong>. Ask me anything:</p>
+                        <ul>
+                            <li>"Create a carousel rig for 8 layers"</li>
+                            <li>"Add spring physics to position keyframes"</li>
+                            <li>"Auto-rig this character (select layers first)"</li>
+                            <li>"Make a text write-on effect with cursor"</li>
+                        </ul>
+                        <p class="hint">💡 Quick actions above insert prompts. Your selection in AE is automatically included as context.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-toolbar">
+                    <button id="btn-attach-context" class="icon-btn active" title="Include AE Selection as Context" aria-pressed="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3h18v18H3zM12 8v8M8 12h8"/>
+                        </svg>
+                    </button>
+                    <button id="btn-attach-project" class="icon-btn" title="Include Full Project Context">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                    </button>
+                    <button id="btn-clear-chat" class="icon-btn" title="Clear Chat">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="input-wrapper">
+                    <textarea id="prompt-input" placeholder="Ask me to create a rig, animation, expression... (Shift+Enter for new line)" rows="1"></textarea>
+                    <div class="input-footer">
+                        <span class="char-count"><span id="char-count">0</span>/8000</span>
+                        <button id="btn-send" class="btn btn-primary" aria-label="Send">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <!-- Settings Modal (for model download path) -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <h3 id="modal-title">Select Model File</h3>
+            <p id="modal-message">Choose the Qwen2.5-Coder-3B-Instruct-Q6_K.gguf file</p>
+            <div class="modal-actions">
+                <button id="btn-modal-download" class="btn btn-primary">Download Offline Assistant</button>
+                <button id="btn-modal-browse" class="btn btn-secondary">Browse Existing Files</button>
+                <button id="btn-modal-cancel" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
